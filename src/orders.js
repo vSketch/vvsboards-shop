@@ -18,7 +18,7 @@ const EVENTS = ['checkout.session.completed', 'checkout.session.expired', 'charg
 const hookKey = `_webhook:${crypto.createHash('sha256').update(`${config.stripeKey}|${config.siteUrl}`).digest('hex').slice(0, 24)}`;
 let hooked = false;
 export async function connectWebhook() {
-  if (!stripe || hooked || config.stripeWebhookSecret || !config.siteUrl.startsWith('https://')) return;
+  if (!stripe || hooked || !config.siteUrl.startsWith('https://')) return;
   hooked = true;
   if (!(await run(`INSERT INTO settings VALUES (?, '') ON CONFLICT DO NOTHING`, hookKey)).changes) return; // done already
   try {
@@ -31,7 +31,8 @@ export async function connectWebhook() {
     console.error('Stripe webhook was not connected:', err.message);
   }
 }
-const webhookSecret = async () => config.stripeWebhookSecret || (await one('SELECT value FROM settings WHERE key = ?', hookKey))?.value;
+// A secret from the server settings may belong to a different webhook, so either one is accepted.
+const webhookSecrets = async () => [(await one('SELECT value FROM settings WHERE key = ?', hookKey))?.value, config.stripeWebhookSecret].filter(Boolean);
 
 export const paymentMode = () => live ? 'live' : stripe ? 'test' : 'off';
 
@@ -151,11 +152,11 @@ export async function sweep() {
 }
 
 export async function webhook(raw, signature) {
-  const secret = stripe && await webhookSecret();
-  if (!secret) throw new UserError('Webhook is not set up.', 503);
+  const secrets = stripe ? await webhookSecrets() : [];
+  if (!secrets.length) throw new UserError('Webhook is not set up.', 503);
   let event;
-  try { event = stripe.webhooks.constructEvent(raw, signature, secret); }
-  catch { throw new UserError('Bad signature.', 400); }
+  for (const secret of secrets) { try { event = stripe.webhooks.constructEvent(raw, signature, secret); break; } catch { /* try the next one */ } }
+  if (!event) throw new UserError('Bad signature.', 400);
   const o = event.data.object;
   if (event.type === 'checkout.session.completed' && o.payment_status === 'paid') await markPaid(o);
   if (event.type === 'checkout.session.expired') await release(Number(o.metadata?.order));
