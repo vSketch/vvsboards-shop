@@ -50,7 +50,7 @@ async function route(method, path, b) {
     if (!items.length) fail('Your cart is empty.');
     items.forEach(i => { i.v.stock -= i.qty; });
     const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0), shipping = subtotal >= s.settings.freeShippingOver ? 0 : s.settings.flatShipping, id = s.orders.length + 1;
-    s.orders.unshift({ id, token: 'practice-' + id, status: 'paid', test: true, email: 'practice@example.com', name: 'Practice order', address: null, items: items.map(({ v, ...i }) => i), subtotal, shipping, tax: 0, total: subtotal + shipping, tracking: '', createdAt: new Date().toISOString().slice(0, 19).replace('T', ' ') });
+    s.orders.unshift({ id, number: `VVS-${1000 + id}`, token: 'practice-' + id, status: 'paid', test: true, email: 'practice@example.com', name: 'Practice order', address: null, items: items.map(({ v, ...i }) => i), subtotal, shipping, tax: 0, total: subtotal + shipping, tracking: '', createdAt: new Date().toISOString().slice(0, 19).replace('T', ' ') });
     return { url: '/order/practice-' + id };
   }
   if (a === 'orders') return s.orders.find(o => o.token === x) || fail('We can\'t find that order.', 404);

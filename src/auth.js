@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { one, run } from './db.js';
 import { UserError } from './errors.js';
 import { sendMail } from './mail.js';
+import { signInCode } from './emails.js';
 import { later } from './later.js';
 
 const CODE_MINUTES = 10, SESSION_DAYS = 7, MAX_TRIES = 5;
@@ -50,8 +51,7 @@ async function sendCode(email) {
   await run(`INSERT INTO login_codes (email, hash, expires, attempts) VALUES (?, ?, ?, 0)
        ON CONFLICT (email) DO UPDATE SET hash = excluded.hash, expires = excluded.expires, attempts = 0`,
     email, sha(await getSecret() + email + code), Date.now() + CODE_MINUTES * 60000);
-  await sendMail(email, `${code} is your VVSBOARDS sign-in code`,
-    `Your sign-in code is ${code}\n\nIt works once, for ${CODE_MINUTES} minutes. If you didn't ask for it, ignore this email.`);
+  await sendMail(email, signInCode(code, CODE_MINUTES));
 }
 
 export async function verifyCode(rawEmail, code, ip, res) {

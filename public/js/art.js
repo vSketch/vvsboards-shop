@@ -1,45 +1,18 @@
-// Drawn product art, used until a product has photos. Everything is black, white and snow grey.
-const BOARD = 'M100 4C158 4 191 52 191 130C191 226 177 372 177 500C177 628 191 774 191 870C191 948 158 996 100 996C42 996 9 948 9 870C9 774 23 628 23 500C23 372 9 226 9 130C9 52 42 4 100 4Z';
+// Product pictures used until a product has photos. Boards are 3D renders in /boards, everything else is drawn here.
+import { asset } from './api.js';
 export const ARTS = {
-  snowboards: { carve: 'Carve', strata: 'Contour lines', pillow: 'Pillows', static: 'Snowfall', wordmark: 'Wordmark' },
+  snowboards: { carve: 'Sunset ridges', strata: 'Liquid marble', pillow: 'Night pillows', static: 'Topo line', wordmark: 'House logo' },
   bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { boot: 'Boot' },
   accessories: { goggle: 'Goggle', mitt: 'Mitt' },
   clothing: { shell: 'Jacket', tee: 'Tee' },
 };
-let n = 0;
-const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-
-const TOP = {
-  carve() {
-    let d = 'M150 -20'; for (let i = 0; i < 5; i++) d += `C${i % 2 ? 240 : -40} ${i * 210 + 30} ${i % 2 ? 240 : -40} ${i * 210 + 170} ${i % 2 ? 150 : 50} ${i * 210 + 210}`;
-    return `<rect width="200" height="1000" fill="#111"/><path d="${d}" fill="none" stroke="#fafafa" stroke-width="30"/><path d="${d}" fill="none" stroke="#111" stroke-width="3" transform="translate(5 0)"/>`;
-  },
-  strata() {
-    let s = '<rect width="200" height="1000" fill="#fafafa"/>';
-    for (let i = 0; i < 46; i++) { const y = i * 24 - 60, a = 46 * Math.sin(i * .21), b = 38 * Math.cos(i * .33); s += `<path d="M-10 ${y}C50 ${(y + a).toFixed(1)} 130 ${(y - b).toFixed(1)} 210 ${(y + b * .7).toFixed(1)}" fill="none" stroke="#111" stroke-width="${(1.5 + 7 * Math.max(0, Math.sin(i * .137)) ** 2).toFixed(1)}"/>`; }
-    return s;
-  },
-  pillow() {
-    const r = rnd(77); let s = '<rect width="200" height="1000" fill="#111"/>';
-    for (let y = 18; y < 1000;) { const h = 52 + r() * 62, split = 55 + r() * 90; for (const [x, w] of [[-14, split + 8], [split, 214 - split]]) s += `<rect x="${x}" y="${(y + r() * 12).toFixed(0)}" width="${(w - 7).toFixed(0)}" height="${(h - 8).toFixed(0)}" rx="${(h / 2.3).toFixed(0)}" fill="${r() > .3 ? '#cdd0c9' : '#fafafa'}"/>`; y += h; }
-    return s;
-  },
-  static() {
-    const r = rnd(4242); let s = '<rect width="200" height="1000" fill="#cdd0c9"/>';
-    for (let y = 8; y < 1000; y += 13) for (let x = 6; x < 200; x += 13) { const v = y / 1000 + (r() - .5) * .35; if (v > .08) s += `<circle cx="${x}" cy="${y}" r="${Math.min(7.6, 7.8 * v).toFixed(1)}" fill="#111"/>`; }
-    return s;
-  },
-  wordmark: () => `<rect width="200" height="1000" fill="#fafafa"/><g transform="rotate(90)"><use href="#wm" x="55" y="-141.8" width="890" height="83.5" fill="#111"/></g>`,
-};
-const inserts = [300, 700].map(y => [-24, 0, 24].map(o => `<circle cx="88" cy="${y + o}" r="2.6"/><circle cx="112" cy="${y + o}" r="2.6"/>`).join('')).join('');
-
-export function board(art, side = 'top') {
-  const id = 'b' + ++n, dark = ['carve', 'pillow', 'static'].includes(art);
-  const face = side === 'top' ? (TOP[art] || TOP.carve)() + `<g fill="#8b8f89">${inserts}</g>`
-    : `<rect width="200" height="1000" fill="${dark ? '#fafafa' : '#111'}"/><g transform="rotate(-90)"><use href="#wm" x="-930" y="60" width="860" height="80" fill="${dark ? '#111' : '#fafafa'}"/></g>`;
-  return `<svg viewBox="0 0 200 1000" aria-hidden="true"><clipPath id="${id}"><path d="${BOARD}"/></clipPath><g clip-path="url(#${id})">${face}</g><path d="${BOARD}" fill="none" stroke="#111" stroke-width="4"/></svg>`;
+const known = art => ARTS.snowboards[art] ? art : 'carve';
+export function board(art, side = 'top', big = false) {
+  const f = s => asset(`/boards/${known(art)}-${side}-${s}.webp`);
+  return `<img class="bd" src="${f(200)}" srcset="${f(200)} 200w, ${f(400)} 400w" sizes="${big ? '172px' : '132px'}" width="200" height="1000" alt="" draggable="false" decoding="async"${big ? '' : ' loading="lazy"'}>`;
 }
+export const scene = art => `/boards/${known(art)}-scene.jpg`;
 
 const K = '#111', W = '#fafafa', G = '#a9ada6';
 const line = (d, w = 4, c = W) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;

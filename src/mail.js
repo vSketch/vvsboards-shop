@@ -7,14 +7,14 @@ async function getReplyTo() {
   return saved ? JSON.parse(saved.value) : 'nineadvise@gmail.com';
 }
 
-export async function sendMail(to, subject, text) {
+export async function sendMail(to, { subject, text, html }, replyTo) {
   if (!config.resendKey) { console.log(`\n[email not set up] To: ${to}\n${subject}\n${text}\n`); return; }
   try {
-    const replyTo = await getReplyTo();
+    replyTo ||= await getReplyTo();
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${config.resendKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: config.mailFrom, to: [].concat(to), subject, text, reply_to: replyTo }),
+      body: JSON.stringify({ from: config.mailFrom, to: [].concat(to), subject, text, html, reply_to: replyTo }),
     });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   } catch (err) { console.error(`Email was not sent: ${err.message}\nTo: ${to}\n${subject}`); } // the subject holds the sign-in code, so the owner can still get in

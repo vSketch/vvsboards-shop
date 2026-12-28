@@ -109,7 +109,7 @@ async function editor(id) {
     <div class="edit-side">
       <div class="preview" id="pv"></div>
       <fieldset><legend>Photos</legend><div id="imgs"></div><label class="file">Add photos<input id="p-file" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><p class="note">The first photo is the main one.</p></fieldset>
-      <label id="art-l">Drawing to use until you add photos<select id="p-art"></select></label>
+      <label id="art-l">Picture to use until you add photos<select id="p-art"></select></label>
       <label>Status<select id="p-status">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <p class="error" role="alert"></p><button class="btn" id="save">${isNew ? 'Add product' : 'Save changes'}</button>${isNew ? '' : '<button type="button" class="text-btn danger" id="del">Delete product</button>'}
     </div></form>`);
@@ -153,7 +153,7 @@ async function editor(id) {
 /* Orders */
 async function orders() {
   const list = await api('GET', '/admin/orders');
-  frame('orders', 'Orders', '', `<ul class="orders">${list.map(o => { const a = o.address; return `<li data-o="${o.id}"><div class="o-top"><b>Order ${o.id}</b><span>${new Date(o.createdAt.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>${o.test ? '<span class="pill">Practice</span>' : ''}<span class="pill ${o.status}">${ORDER[o.status]}</span><b class="end">${money(o.total)}</b></div>
+  frame('orders', 'Orders', '', `<ul class="orders">${list.map(o => { const a = o.address; return `<li data-o="${o.id}"><div class="o-top"><b>Order ${esc(o.number)}</b><span>${new Date(o.createdAt.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>${o.test ? '<span class="pill">Practice</span>' : ''}<span class="pill ${o.status}">${ORDER[o.status]}</span><b class="end">${money(o.total)}</b></div>
     <div class="o-mid"><ul>${o.items.map(i => `<li>${i.qty} × ${esc(i.name)}, ${esc(i.size)}</li>`).join('')}</ul><p>${esc(o.name || '')}<br>${esc(o.email || '')}${a ? `<br>${esc([a.line1, a.line2].filter(Boolean).join(', '))}<br>${esc([a.city, a.state, a.postal_code].filter(Boolean).join(' '))}` : ''}</p>
       ${o.status === 'refunded' ? '' : `<form><label>Tracking number<input id="t-${o.id}" value="${esc(o.tracking)}" maxlength="200"></label><button class="btn small">${o.status === 'paid' ? 'Mark as shipped' : 'Save tracking'}</button></form>`}</div></li>`; }).join('') || '<li class="none">No orders yet. They show up here as soon as someone pays.</li>'}</ul>`);
   root.querySelectorAll('[data-o] form').forEach(f => { f.onsubmit = e => { e.preventDefault(); act($('button', f), async () => { await api('PATCH', '/admin/orders/' + f.closest('[data-o]').dataset.o, { status: 'shipped', tracking: $('input', f).value }); toast('Order updated.'); await orders(); }); }; });

@@ -77,7 +77,8 @@ header svg, .adm-top svg, .gate svg, .menu-logo { fill: currentColor; }
 .spin:has(> img) { aspect-ratio: auto; width: 100%; }
 .spin > img { width: 100%; height: 100%; object-fit: contain; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.face svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(10px 16px 9px rgb(17 17 17 / .22)); }
+.bd { width: auto; aspect-ratio: 1 / 5; object-fit: contain; }
+.face .bd { width: 100%; height: 100%; filter: drop-shadow(10px 16px 9px rgb(17 17 17 / .22)); }
 .back { transform: rotateY(180deg); }
 .cap { display: flex; justify-content: space-between; gap: 12px; padding-block: 14px 20px; font-size: 14px; flex-wrap: wrap; }
 @media (hover: hover) { .hung:hover .spin, .hung:focus-visible .spin { transform: rotateY(180deg); } }
@@ -88,7 +89,7 @@ header svg, .adm-top svg, .gate svg, .menu-logo { fill: currentColor; }
 .index a:last-child { border-bottom: 0; }
 .index small { font-size: 14px; letter-spacing: 0; text-align: right; }
 .peek { display: flex; gap: 20px; height: 82%; }
-.peek svg, .peek img { height: 100%; width: auto; }
+.peek svg, .peek img:not(.bd) { height: 100%; width: auto; }
 .index a:hover, .index a:focus-visible { background: var(--ink); color: var(--snow); }
 .index a:hover .peek { background: var(--cloud); padding-inline: 12px; }
 
@@ -112,7 +113,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .shot { position: relative; background: var(--cloud); margin-inline: -16px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
 .shot svg { width: 72%; height: 82%; transition: transform .35s; }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
-.card:hover svg { transform: rotate(-4deg) scale(1.04); }
+.shot .bd { width: auto; height: 84%; object-fit: contain; filter: drop-shadow(8px 12px 8px rgb(17 17 17 / .22)); transition: transform .35s; }
+.card:hover svg, .card:hover .bd { transform: rotate(-4deg) scale(1.04); }
 .also { padding: 56px 0 72px; }
 .also .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .also h2 { padding: 0 var(--pad) 20px; }
@@ -127,6 +129,10 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .stage:has(.shots) { padding: 0; place-items: stretch; align-content: start; }
 .shots { display: grid; gap: 2px; }
 .shots img { width: 100%; }
+.scene { margin: 0; }
+.scene img { width: min(100%, 122svh); height: auto; margin-inline: auto; }
+.scene figcaption { padding: 10px 16px; font-size: 13px; text-align: center; }
+.rider .bd { width: 100%; height: auto; }
 .buy { padding: clamp(24px, 4vw, 56px) var(--pad); display: grid; gap: 20px; align-content: start; max-width: 640px; }
 .buy h1 { font-size: clamp(32px, 4.4vw, 64px); line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .crumb { text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
@@ -168,6 +174,7 @@ dialog::backdrop { background: rgb(17 17 17 / .55); }
 .thumb { flex: none; width: 72px; height: 88px; background: var(--cloud); display: grid; place-items: center; overflow: hidden; }
 .thumb svg { height: 80px; width: 64px; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .bd { width: auto; height: 80px; object-fit: contain; }
 .qty { display: flex; align-items: center; margin-top: 6px; gap: 4px; }
 .qty button:not(.text-btn) { width: 44px; height: 44px; border: 2px solid var(--ink); font-weight: 700; }
 .qty > span { min-width: 36px; text-align: center; }
@@ -221,6 +228,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .rows li > a:hover { background: #fff; }
 .rows .thumb { width: 56px; height: 64px; }
 .rows .thumb svg { height: 58px; width: 50px; }
+.rows .thumb .bd { height: 58px; }
 .rows small { display: block; color: var(--stone); font-size: 13px; }
 .grow { flex: 1; overflow-wrap: anywhere; }
 .stock { width: 170px; font-size: 14px; }
@@ -236,6 +244,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .preview { background: var(--cloud); height: 300px; display: grid; place-items: center; overflow: hidden; }
 .preview svg { height: 270px; width: auto; max-width: 90%; }
 .preview img { width: 100%; height: 300px; object-fit: contain; }
+.preview .bd { width: auto; height: 270px; }
 .im { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 14px; }
 .im img { width: 56px; height: 56px; object-fit: cover; }
 .file { border: 2px dashed var(--ink); min-height: 52px; place-items: center; align-content: center; cursor: pointer; margin-bottom: 8px; }

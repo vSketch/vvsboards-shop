@@ -5,12 +5,12 @@ import { config } from './config.js';
 import { all, one, run, tx } from './db.js';
 import { UserError } from './errors.js';
 import { sendMail } from './mail.js';
+import { confirmation, newOrder, orderNumber, shipped } from './emails.js';
 import { later } from './later.js';
 import { getSettings, listTeam } from './store.js';
 
 const stripe = config.stripeKey ? new Stripe(config.stripeKey) : null;
 const live = /^(sk|rk)_live_/.test(config.stripeKey);
-const money = c => `$${(c / 100).toFixed(2)}`;
 
 // Stripe tells the shop about payments through a webhook. The shop sets that up by itself, once for each
 // Stripe key and site address, so moving to a new domain or to the live key needs no extra steps.
@@ -37,7 +37,7 @@ const webhookSecrets = async () => [(await one('SELECT value FROM settings WHERE
 export const paymentMode = () => live ? 'live' : stripe ? 'test' : 'off';
 
 function shape(o) {
-  return { id: o.id, token: o.token, status: o.status, test: !!o.test, email: o.email, name: o.name, address: o.address && JSON.parse(o.address),
+  return { id: o.id, number: orderNumber(o.id), token: o.token, status: o.status, test: !!o.test, email: o.email, name: o.name, address: o.address && JSON.parse(o.address),
     items: JSON.parse(o.items), subtotal: o.subtotal, shipping: o.shipping, tax: o.tax, total: o.total, tracking: o.tracking, createdAt: new Date(o.created_at).toISOString().slice(0, 19).replace('T', ' ') };
 }
 export const listOrders = async () => (await all(`SELECT * FROM orders WHERE status NOT IN ('pending', 'expired') ORDER BY id DESC LIMIT 500`)).map(shape);
@@ -65,12 +65,12 @@ export async function checkout(input) {
   const order = await tx(async () => {
     const items = [];
     for (const [id, qty] of [...want].sort((a, b) => a[0] - b[0])) { // same order every time, so two checkouts can't block each other
-      const v = await one(`SELECT v.id, v.label, v.stock, p.name, p.slug, p.price, p.images, p.sample FROM variants v JOIN products p ON p.id = v.product_id WHERE v.id = ? AND p.status = 'active' FOR UPDATE OF v`, id);
+      const v = await one(`SELECT v.id, v.label, v.stock, p.name, p.slug, p.price, p.images, p.art, p.sample FROM variants v JOIN products p ON p.id = v.product_id WHERE v.id = ? AND p.status = 'active' FOR UPDATE OF v`, id);
       if (!v) throw new UserError('Something in your cart is no longer for sale. Remove it and try again.', 409);
       if (live && v.sample) throw new UserError(`${v.name} is a sample and isn't for sale yet.`, 409);
       if (v.stock < qty) throw new UserError(v.stock ? `Only ${v.stock} left of ${v.name}, ${v.label}.` : `${v.name}, ${v.label} just sold out.`, 409);
       await run('UPDATE variants SET stock = stock - ? WHERE id = ?', qty, id);
-      items.push({ variantId: id, qty, name: v.name, slug: v.slug, size: v.label, price: v.price, image: JSON.parse(v.images)[0] || null });
+      items.push({ variantId: id, qty, name: v.name, slug: v.slug, size: v.label, price: v.price, image: JSON.parse(v.images)[0] || null, art: v.art });
     }
     const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
     const shipping = subtotal >= s.freeShippingOver ? 0 : s.flatShipping;
@@ -126,10 +126,8 @@ export async function markPaid(session) {
     return shape(await one('SELECT * FROM orders WHERE id = ?', id));
   });
   if (!paid) return;
-  const lines = paid.items.map(i => `${i.qty} x ${i.name}, ${i.size}`).join('\n');
-  const tag = paid.test ? '[TEST] ' : '';
-  later(sendMail((await listTeam()).filter(t => t.role === 'owner').map(t => t.email), `${tag}New order ${paid.id}: ${money(paid.total)}`, `${lines}\n\n${config.siteUrl}/admin/orders`));
-  if (paid.email) later(sendMail(paid.email, `${tag}Your VVSBOARDS order ${paid.id}`, `Thanks, we've got your order.\n\n${lines}\n\nTotal ${money(paid.total)}\n\nFollow it here: ${config.siteUrl}/order/${paid.token}`));
+  later(sendMail((await listTeam()).filter(t => t.role === 'owner').map(t => t.email), newOrder(paid), paid.email));
+  if (paid.email) later(sendMail(paid.email, confirmation(paid)));
 }
 
 async function refresh(o) {
@@ -170,6 +168,6 @@ export async function updateOrder(id, input) {
   const tracking = String(input.tracking ?? '').trim().slice(0, 200);
   await run('UPDATE orders SET status = ?, tracking = ? WHERE id = ?', input.status, tracking, id);
   if (input.status === 'shipped' && o.status === 'paid' && o.email && stripe)
-    later(sendMail(o.email, `Your VVSBOARDS order ${o.id} has shipped`, `It's on the way.${tracking ? `\n\nTracking: ${tracking}` : ''}\n\n${config.siteUrl}/order/${o.token}`));
+    later(sendMail(o.email, shipped(shape({ ...o, tracking }))));
   return shape(await one('SELECT * FROM orders WHERE id = ?', id));
 }

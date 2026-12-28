@@ -1,5 +1,5 @@
 import { api, link, currentPath, asset, esc, money, PREVIEW } from './api.js';
-import { board, gear, isBoard } from './art.js';
+import { board, gear, isBoard, scene } from './art.js';
 import { snow } from './snow.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -104,7 +104,7 @@ function home() {
     <section class="hero"><h1 class="sr">vvsboards</h1>
       ${PREVIEW ? `<img src="${asset('/images/hero.jpg')}" alt="A snowboarder dropping off a snow-covered cliff">` : `<video autoplay muted loop playsinline poster="/images/hero.jpg" src="/images/hero.mp4" aria-label="A snowboarder riding deep snow between trees"></video>`}
       <svg class="wordmark" aria-hidden="true"><use href="#wm"/></svg></section>
-    <section class="field"><canvas aria-hidden="true"></canvas><div class="rider" aria-hidden="true">${board('carve')}</div>
+    <section class="field"><canvas aria-hidden="true"></canvas><div class="rider" aria-hidden="true">${board('carve', 'top', true)}</div>
       <div class="field-in"><div class="approach"><p class="label">The VVS approach</p>
         <p>We make the things we want to ride. Less issues, better materials, thoughtful details — all designed to glide beneath you when it matters most.</p></div>
         <h2 class="duo">Equipment for the <span>unreasonable line.</span></h2>
@@ -130,7 +130,7 @@ function product(slug) {
   const stock = left(p), single = p.variants.length === 1;
   const more = store.products.filter(x => x !== p && x.category === p.category).slice(0, 3);
   main.innerHTML = `<article class="product"><div class="stage ${isBoard(p) ? 'is-board' : ''}">
-      ${isBoard(p) ? `<div class="spin big" tabindex="0" role="img" aria-label="${esc(p.name)}, top and base. Drag or use the arrow keys to turn it."><div class="face">${board(p.art)}</div><div class="face back">${board(p.art, 'base')}</div></div><p class="hint">Drag to turn it over</p>`
+      ${isBoard(p) ? `<div class="spin big" tabindex="0" role="img" aria-label="${esc(p.name)}, top and base. Drag or use the arrow keys to turn it."><div class="face">${board(p.art, 'top', true)}</div><div class="face back">${board(p.art, 'base', true)}</div></div><p class="hint">Drag to turn it over</p>`
         : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : pic(p)}</div>
     <div class="buy"><a class="crumb" href="${link('/' + p.category)}">${plain(CATS.find(c => c[0] === p.category)[1])}</a><h1>${esc(p.name)}</h1><p class="price">${money(p.price)}</p>
       <p class="desc">${esc(p.description)}</p>
@@ -138,6 +138,7 @@ function product(slug) {
         <p class="avail" aria-live="polite"></p><button class="btn" ${stock ? '' : 'disabled'}>${stock ? 'Add to cart' : 'Sold out'}</button></form>
       ${p.specs.length ? `<table class="specs"><tbody>${p.specs.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}
       ${p.sample ? '<p class="note">Sample product. The name, specs and price are made up.</p>' : ''}</div></article>
+    ${isBoard(p) ? `<figure class="scene"><img src="${asset(scene(p.art))}" width="1400" height="1050" loading="lazy" alt="The ${esc(p.name)} standing in fresh snow, top and base"><figcaption>Rendered picture. The finished board may look a little different.</figcaption></figure>` : ''}
     ${more.length ? `<section class="also"><h2>More ${plain(CATS.find(c => c[0] === p.category)[1])}</h2><div class="grid">${more.map(card).join('')}</div></section>` : ''}`;
   const form = $('form', main), avail = $('.avail', main);
   form.addEventListener('change', () => { const v = p.variants.find(v => v.id === Number(form.v.value)); avail.textContent = v && v.stock <= 3 ? `Only ${v.stock} left in ${v.label}.` : 'In stock.'; });
@@ -171,7 +172,7 @@ async function order(token) {
     const o = await api('GET', '/orders/' + encodeURIComponent(token));
     if (['paid', 'shipped'].includes(o.status)) { cart = []; saveCart(); $('.cart-n').textContent = 0; await reloadStore(); }
     const words = { paid: ['It\'s yours', 'We\'ve got your order and we\'ll email you when it ships.'], shipped: ['On its way', o.tracking ? `Tracking: ${o.tracking}` : 'Your order has shipped.'], pending: ['Payment not finished', 'Your payment hasn\'t come through yet. If you just paid, refresh this page in a minute.'], expired: ['Order not placed', 'Checkout timed out and you weren\'t charged.'], refunded: ['Refunded', 'This order was refunded to your card.'] }[o.status];
-    main.innerHTML = `<section class="page-head"><h1>${words[0]}</h1><p>Order ${o.id}</p></section><section class="receipt"><p>${esc(words[1])}</p>${o.test ? '<p class="note">Practice order. No money moved.</p>' : ''}
+    main.innerHTML = `<section class="page-head"><h1>${words[0]}</h1><p>Order ${esc(o.number)}</p></section><section class="receipt"><p>${esc(words[1])}</p>${o.test ? '<p class="note">Practice order. No money moved.</p>' : ''}
       <ul class="lines">${o.items.map(i => `<li><div><b>${esc(i.name)}</b><span>${esc(i.size)}, quantity ${i.qty}</span></div><b>${money(i.price * i.qty)}</b></li>`).join('')}</ul>
       <dl><dt>Subtotal</dt><dd>${money(o.subtotal)}</dd><dt>Shipping</dt><dd>${o.shipping ? money(o.shipping) : 'Free'}</dd>${o.tax ? `<dt>Tax</dt><dd>${money(o.tax)}</dd>` : ''}<dt><b>Total</b></dt><dd><b>${money(o.total)}</b></dd></dl><a class="btn" href="${link('/shop')}">Keep shopping</a></section>`;
   } catch (err) { missing(err.message); }
