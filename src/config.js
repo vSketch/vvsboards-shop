@@ -3,7 +3,7 @@ const e = process.env;
 const onVercel = !!e.VERCEL;
 const stripeKey = (e.STRIPE_SECRET_KEY || '').trim();
 const stripeKeyOk = /^(sk|rk)_(test|live)_/.test(stripeKey);
-if (stripeKey && !stripeKeyOk) console.error('STRIPE_SECRET_KEY is not a secret key, so checkout stays closed. It should start with sk_test_ or sk_live_.');
+if (stripeKey && !stripeKeyOk) console.error(`STRIPE_SECRET_KEY is not a secret key, so checkout stays closed. It should start with sk_test_ or sk_live_, but it starts with "${stripeKey.match(/^[a-z]{2,6}_(test_|live_|org_)?/)?.[0] || 'something else'}" and is ${stripeKey.length} characters long.`);
 export const config = {
   production: e.NODE_ENV === 'production' || onVercel,
   onVercel,
