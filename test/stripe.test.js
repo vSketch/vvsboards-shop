@@ -21,6 +21,7 @@ test('holds stock, opens Stripe, frees stock on timeout, and rejects forged webh
   const r = await (await post('/checkout', JSON.stringify({ items: [{ variantId: v.id, qty: 1 }] }))).json();
   assert.equal(r.url, 'https://checkout.stripe.com/x'); assert.equal(await stock(), v.stock - 1);
   assert.equal(sent.line_items[0].price_data.unit_amount, 54900); assert.equal(sent.shipping_options[0].shipping_rate_data.fixed_amount.amount, 0);
+  assert.deepEqual([sent.payment_method_types, sent.allowed_payment_method_types], [undefined, ['card']]); // Stripe retired the first one
   const s = { id: 'cs_test_1', metadata: sent.metadata };
   assert.equal((await post('/stripe/webhook', JSON.stringify({ type: 'checkout.session.completed', data: { object: s } }), { 'stripe-signature': 't=1,v1=bad' })).status, 400);
   assert.equal((await hook('checkout.session.expired', s)).status, 200); assert.equal(await stock(), v.stock);

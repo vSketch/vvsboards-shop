@@ -87,7 +87,7 @@ export async function checkout(input) {
   }
   try {
     const session = await stripe.checkout.sessions.create({
-      mode: 'payment', payment_method_types: ['card'], client_reference_id: String(order.id), metadata: { order: String(order.id) },
+      mode: 'payment', allowed_payment_method_types: ['card'], client_reference_id: String(order.id), metadata: { order: String(order.id) },
       expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
       success_url: done, cancel_url: `${config.siteUrl}/?cart=open`,
       shipping_address_collection: { allowed_countries: config.shipCountries },
