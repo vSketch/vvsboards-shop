@@ -205,7 +205,10 @@ async function render() {
   last = path;
 }
 addEventListener(PREVIEW ? 'hashchange' : 'popstate', render);
-try {
-  await reloadStore(); await render();
-  if (!PREVIEW && new URLSearchParams(location.search).get('cart') === 'open') { history.replaceState(null, '', '/'); drawCart(); cartEl.showModal(); }
-} catch (err) { console.error(err); main.innerHTML = '<div class="empty wrap"><p>The shop didn\'t load. Refresh the page to try again.</p></div>'; }
+// Not awaited at the top level: admin.js imports this file, so the two would wait on each other forever.
+(async () => {
+  try {
+    await reloadStore(); await render();
+    if (!PREVIEW && new URLSearchParams(location.search).get('cart') === 'open') { history.replaceState(null, '', '/'); drawCart(); cartEl.showModal(); }
+  } catch (err) { console.error(err); main.innerHTML = '<div class="empty wrap"><p>The shop didn\'t load. Refresh the page to try again.</p></div>'; }
+})();
