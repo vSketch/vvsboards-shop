@@ -1,0 +1,21 @@
+import { config } from './config.js';
+import { one } from './db.js';
+
+// Replies go to the contact email from Shop settings, since the sending address may have no inbox.
+async function getReplyTo() {
+  const saved = await one(`SELECT value FROM settings WHERE key = 'contactEmail'`);
+  return saved ? JSON.parse(saved.value) : 'nineadvise@gmail.com';
+}
+
+export async function sendMail(to, subject, text) {
+  if (!config.resendKey) { console.log(`\n[email not set up] To: ${to}\n${subject}\n${text}\n`); return; }
+  try {
+    const replyTo = await getReplyTo();
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${config.resendKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: config.mailFrom, to: [].concat(to), subject, text, reply_to: replyTo }),
+    });
+    if (!res.ok) console.error('Email was not sent:', res.status, await res.text());
+  } catch (err) { console.error('Email was not sent:', err.message); }
+}
