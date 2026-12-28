@@ -13,6 +13,8 @@ test('mail goes out through Resend from the shop address, with replies to the ma
   assert.equal(got.headers.authorization, 'Bearer k');
   const b = JSON.parse(got.body);
   assert.deepEqual([b.from, b.to, b.reply_to], ['VVSBOARDS <shop@vvsboards.com>', ['a@b.co', 'c@d.co'], 'nineadvise@gmail.com']);
+  const said = []; console.error = x => said.push(x); globalThis.fetch = async () => ({ ok: false, status: 403, text: async () => 'not verified' });
+  await sendMail('a@b.co', '123456 is your code', 'Text'); assert.match(said[0], /403 not verified[^]*123456/);
   await (await import('../src/db.js')).close();
   fs.rmSync(dir, { recursive: true, force: true });
 });

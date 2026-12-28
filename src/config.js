@@ -1,6 +1,9 @@
 import path from 'node:path';
 const e = process.env;
 const onVercel = !!e.VERCEL;
+const stripeKey = (e.STRIPE_SECRET_KEY || '').trim();
+const stripeKeyOk = /^(sk|rk)_(test|live)_/.test(stripeKey);
+if (stripeKey && !stripeKeyOk) console.error('STRIPE_SECRET_KEY is not a secret key, so checkout stays closed. It should start with sk_test_ or sk_live_.');
 export const config = {
   production: e.NODE_ENV === 'production' || onVercel,
   onVercel,
@@ -10,10 +13,10 @@ export const config = {
   blob: !!(e.BLOB_READ_WRITE_TOKEN || e.BLOB_STORE_ID),
   dataDir: path.resolve(e.DATA_DIR || './data'),
   owners: (e.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
-  stripeKey: e.STRIPE_SECRET_KEY || '',
+  stripeKey: stripeKeyOk ? stripeKey : '',
   stripeWebhookSecret: e.STRIPE_WEBHOOK_SECRET || '',
   stripeTax: e.STRIPE_TAX === 'true',
-  resendKey: e.RESEND_API_KEY || '',
+  resendKey: (e.RESEND_API_KEY || '').trim(),
   mailFrom: e.MAIL_FROM || 'VVSBOARDS <shop@vvsboards.com>',
   shipCountries: (e.SHIP_COUNTRIES || 'US').split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
 };

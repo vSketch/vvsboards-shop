@@ -16,6 +16,6 @@ export async function sendMail(to, subject, text) {
       headers: { authorization: `Bearer ${config.resendKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({ from: config.mailFrom, to: [].concat(to), subject, text, reply_to: replyTo }),
     });
-    if (!res.ok) console.error('Email was not sent:', res.status, await res.text());
-  } catch (err) { console.error('Email was not sent:', err.message); }
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  } catch (err) { console.error(`Email was not sent: ${err.message}\nTo: ${to}\n${subject}`); } // the subject holds the sign-in code, so the owner can still get in
 }
