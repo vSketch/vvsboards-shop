@@ -36,7 +36,7 @@ let pool, local, ready;
 
 async function open() {
   if (config.databaseUrl) {
-    pool = new pg.Pool({ connectionString: config.databaseUrl, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000 });
+    pool = new pg.Pool({ connectionString: config.databaseUrl.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full'), max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000 });
     pool.on('error', err => console.error('Database:', err.message));
   } else if (config.production) throw new UserError('The shop is being set up. Its database isn\'t connected yet.', 503);
   else {
