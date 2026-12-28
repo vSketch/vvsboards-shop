@@ -1,6 +1,6 @@
 // Stands in for the server in the shareable preview. Same requests and answers, kept in this browser.
 import { samples } from './samples.js';
-const KEY = 'vvs-preview-1', OWNER = 'nineadvise@gmail.com';
+const KEY = 'vvs-preview-2', OWNER = 'nineadvise@gmail.com';
 const fail = (m, status = 400) => { throw Object.assign(new Error(m), { status }); };
 const fresh = () => ({
   next: 100, user: null, pending: null, orders: [], team: [],

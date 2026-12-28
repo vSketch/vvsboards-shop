@@ -60,7 +60,10 @@ export function start() {
   return ready ??= (async () => {
     if (!pool && !local) await open();
     const c = local || pool;
-    if ((await c.query(`SELECT to_regclass('settings') AS t`)).rows[0].t && (await c.query(`SELECT 1 FROM settings WHERE key = '_seeded'`)).rows.length) return;
+    if ((await c.query(`SELECT to_regclass('settings') AS t`)).rows[0].t) {
+      const done = (await c.query(`SELECT key FROM settings WHERE key IN ('_seeded', '_born')`)).rows.map(r => r.key);
+      if (done.includes('_seeded')) { if (!done.includes('_born')) await transaction(born); return; }
+    }
     await transaction(async () => {
       const t = current.getStore();
       await t.query('SELECT pg_advisory_xact_lock(8271)'); // only one server sets things up
@@ -68,6 +71,18 @@ export function start() {
       await seed();
     });
   })().catch(err => { ready = null; throw err; });
+}
+
+// Shops set up before the Born board: turns the untouched sample "State of Mind" into it, once.
+async function born() {
+  const t = current.getStore();
+  if (!(await t.query(`INSERT INTO settings VALUES ('_born', '1') ON CONFLICT DO NOTHING RETURNING key`)).rows.length) return;
+  await t.query(`UPDATE products SET art = 'born' WHERE art = 'strata'`);
+  const p = (await t.query(`UPDATE products SET name = 'Born', slug = 'born', description = $1, specs = $2, updated_at = now() WHERE slug = 'state-of-mind' AND sample = 1 AND NOT EXISTS (SELECT 1 FROM products WHERE slug = 'born') RETURNING id`,
+    ['Storm clouds over a black and white ridge on top, lightning across the base. One length, 155 cm, and only 50 made.', '[["Length","155 cm"],["Run","50 boards"]]'])).rows[0];
+  if (!p) return;
+  await t.query('DELETE FROM variants WHERE product_id = $1', [p.id]);
+  await t.query(`INSERT INTO variants (product_id, label, stock, position) VALUES ($1, '155', 50, 0)`, [p.id]);
 }
 
 const query = async (sql, args) => { const t = current.getStore(); if (!t) await start(); return send(t || local || pool, sql, args); };

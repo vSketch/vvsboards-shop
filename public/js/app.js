@@ -131,7 +131,7 @@ function product(slug) {
   const more = store.products.filter(x => x !== p && x.category === p.category).slice(0, 3);
   main.innerHTML = `<article class="product"><div class="stage ${isBoard(p) ? 'is-board' : ''}">
       ${isBoard(p) ? `<div class="spin big" tabindex="0" role="img" aria-label="${esc(p.name)}, top and base. Drag or use the arrow keys to turn it."><div class="face">${board(p.art, 'top', true)}</div><div class="face back">${board(p.art, 'base', true)}</div></div><p class="hint">Drag to turn it over</p>`
-        : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : pic(p)}</div>
+        : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : `${gear(p.art, true)}<p class="hint">Rendered picture</p>`}</div>
     <div class="buy"><a class="crumb" href="${link('/' + p.category)}">${plain(CATS.find(c => c[0] === p.category)[1])}</a><h1>${esc(p.name)}</h1><p class="price">${money(p.price)}</p>
       <p class="desc">${esc(p.description)}</p>
       <form><fieldset><legend>${p.category === 'snowboards' ? 'Length in cm' : 'Size'}</legend><div class="sizes">${p.variants.map(v => `<label><input type="radio" name="v" value="${v.id}" ${v.stock ? '' : 'disabled'} ${single && v.stock ? 'checked' : ''}><span>${esc(v.label)}</span></label>`).join('')}</div></fieldset>
