@@ -60,7 +60,7 @@ api.get('/auth/me', async (req, res) => res.json(await auth.currentUser(req)));
 
 const admin = express.Router();
 admin.use(auth.requireTeam);
-admin.get('/summary', async (req, res) => res.json(await orders.summary()));
+admin.get('/summary', async (req, res) => { later(orders.connectWebhook()); res.json(await orders.summary()); });
 admin.get('/products', async (req, res) => res.json(await store.listProducts()));
 admin.post('/products', async (req, res) => res.json(await store.saveProduct(null, req.body || {}, req.user.email)));
 admin.put('/products/:id', async (req, res) => res.json(await store.saveProduct(Number(req.params.id), req.body || {}, req.user.email)));

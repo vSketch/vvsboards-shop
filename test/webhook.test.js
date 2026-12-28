@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import Stripe from 'stripe';
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vvs-'));
+Object.assign(process.env, { DATA_DIR: dir, SITE_URL: 'https://shop.test', STRIPE_SECRET_KEY: 'sk_test_y', STRIPE_WEBHOOK_SECRET: '', NODE_ENV: 'test', VERCEL: '' });
+const calls = []; let fail = true;
+Object.getPrototypeOf(new Stripe('sk_test_y').webhookEndpoints).create = async p => { if (fail) throw new Error('no permission'); calls.push(p); return { id: 'we_1', secret: 'whsec_auto' }; };
+console.log = console.error = () => {};
+const { connectWebhook, webhook } = await import('../src/orders.js'); const { close } = await import('../src/db.js'); const { getSettings } = await import('../src/store.js');
+test('the shop connects its own Stripe webhook once, retries after a failure, and never exposes the secret', async () => {
+  const body = JSON.stringify({ id: 'e', object: 'event', type: 'checkout.session.expired', data: { object: { metadata: { order: '999' } } } });
+  const sign = secret => new Stripe('x').webhooks.generateTestHeaderString({ payload: body, secret });
+  await connectWebhook(); await assert.rejects(webhook(body, sign('whsec_auto')), /not set up/);
+  fail = false; await Promise.all([connectWebhook(), connectWebhook()]); await connectWebhook();
+  assert.equal(calls.length, 1); assert.equal(calls[0].url, 'https://shop.test/api/stripe/webhook');
+  await webhook(body, sign('whsec_auto'));
+  await assert.rejects(webhook(body, sign('whsec_wrong')), /signature/i);
+  assert.ok(!JSON.stringify(await getSettings()).includes('whsec'));
+  await close(); fs.rmSync(dir, { recursive: true, force: true });
+});

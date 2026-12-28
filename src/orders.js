@@ -11,6 +11,28 @@ import { getSettings, listTeam } from './store.js';
 const stripe = config.stripeKey ? new Stripe(config.stripeKey) : null;
 const live = /^(sk|rk)_live_/.test(config.stripeKey);
 const money = c => `$${(c / 100).toFixed(2)}`;
+
+// Stripe tells the shop about payments through a webhook. The shop sets that up by itself, once for each
+// Stripe key and site address, so moving to a new domain or to the live key needs no extra steps.
+const EVENTS = ['checkout.session.completed', 'checkout.session.expired', 'charge.refunded'];
+const hookKey = `_webhook:${crypto.createHash('sha256').update(`${config.stripeKey}|${config.siteUrl}`).digest('hex').slice(0, 24)}`;
+let hooked = false;
+export async function connectWebhook() {
+  if (!stripe || hooked || config.stripeWebhookSecret || !config.siteUrl.startsWith('https://')) return;
+  hooked = true;
+  if (!(await run(`INSERT INTO settings VALUES (?, '') ON CONFLICT DO NOTHING`, hookKey)).changes) return; // done already
+  try {
+    const hook = await stripe.webhookEndpoints.create({ url: `${config.siteUrl}/api/stripe/webhook`, enabled_events: EVENTS, description: 'VVSBOARDS shop' });
+    await run('UPDATE settings SET value = ? WHERE key = ?', hook.secret, hookKey);
+    console.log('Stripe webhook connected.');
+  } catch (err) {
+    hooked = false;
+    await run('DELETE FROM settings WHERE key = ?', hookKey);
+    console.error('Stripe webhook was not connected:', err.message);
+  }
+}
+const webhookSecret = async () => config.stripeWebhookSecret || (await one('SELECT value FROM settings WHERE key = ?', hookKey))?.value;
+
 export const paymentMode = () => live ? 'live' : stripe ? 'test' : 'off';
 
 function shape(o) {
@@ -37,6 +59,7 @@ export async function checkout(input) {
   if (!stripe && config.production) throw new UserError('Checkout isn\'t open yet. Check back soon.', 503);
 
   await sweep();
+  later(connectWebhook());
   const s = await getSettings();
   const order = await tx(async () => {
     const items = [];
@@ -128,9 +151,10 @@ export async function sweep() {
 }
 
 export async function webhook(raw, signature) {
-  if (!stripe || !config.stripeWebhookSecret) throw new UserError('Webhook is not set up.', 503);
+  const secret = stripe && await webhookSecret();
+  if (!secret) throw new UserError('Webhook is not set up.', 503);
   let event;
-  try { event = stripe.webhooks.constructEvent(raw, signature, config.stripeWebhookSecret); }
+  try { event = stripe.webhooks.constructEvent(raw, signature, secret); }
   catch { throw new UserError('Bad signature.', 400); }
   const o = event.data.object;
   if (event.type === 'checkout.session.completed' && o.payment_status === 'paid') await markPaid(o);

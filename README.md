@@ -18,10 +18,10 @@ GitHub Pages only serves fixed files, so it can't run the database, sign-in or c
 4. **Email:** in Resend, add vvsboards.com under Domains and copy the DNS records it lists into Squarespace, next to the ones already there. Then add your Resend key as `RESEND_API_KEY`.
 5. Redeploy so the new settings take effect.
 6. Until email works, sign-in codes appear in the project's **Logs** tab in Vercel.
-7. In Stripe, add a webhook to `https://YOUR-SITE/api/stripe/webhook` with `checkout.session.completed`, `checkout.session.expired` and `charge.refunded`. Put its signing secret in `STRIPE_WEBHOOK_SECRET` and redeploy.
-8. Set `SITE_URL` to the `.vercel.app` address while you test. Place an order with card `4242 4242 4242 4242`.
+7. The shop connects its own Stripe webhook the first time someone checks out or opens the admin. You don't need to add one.
+8. Place an order with card `4242 4242 4242 4242`.
 9. In Settings, then Domains, add `vvsboards.com` and change the DNS records Vercel lists at your domain provider. Leave the mail (MX) records alone, or md@vvsboards.com stops working. Then set `SITE_URL=https://vvsboards.com`.
-10. Swap in the live Stripe key and a live webhook secret, pointed at `https://vvsboards.com/api/stripe/webhook`, and redeploy.
+10. Swap in the live Stripe key and redeploy.
 
 Every setting is explained in `.env.example`.
 
