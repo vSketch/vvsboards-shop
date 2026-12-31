@@ -133,6 +133,7 @@ onUpgrade('_dials', async () => {
     await run('UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE ?', p.description, JSON.stringify(p.specs), art, was);
   }
 });
+onUpgrade('_quickstep', addSamples(['step', 'step-white']));
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

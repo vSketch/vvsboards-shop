@@ -2,7 +2,7 @@
 import { asset } from './api.js';
 export const ARTS = {
   snowboards: { born: 'Born', firstlight: 'First Light', longnight: 'Long Night', blackice: 'Black Ice', wireframe: 'Wireframe', carve: 'Sunset ridges', pillow: 'Night pillows', static: 'Topo line', wordmark: 'House logo' },
-  bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
+  bindings: { step: 'Step-in, black', 'step-white': 'Step-in, white', binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { 'boot-trail': 'Trail boot', boot: 'Boot' },
   accessories: { goggle: 'Goggle', mitt: 'Mitt', glove: 'Glove' },
   clothing: { 'beyond-jacket': 'Beyond Jacket', 'beyond-pants': 'Beyond Pants', 'beyond-jacket-grey': 'Beyond Jacket, grey', 'beyond-pants-grey': 'Beyond Pants, grey', shell: 'Jacket', tee: 'Tee' },
@@ -21,9 +21,11 @@ export const byDesign = (a, b) => (a.images.length ? -1 : ORDER.indexOf(a.art)) 
 const GEAR = ['bindings', 'boots', 'accessories', 'clothing'].flatMap(c => Object.keys(ARTS[c]));
 // These have a back worth seeing: small pictures show both sides together, the product page turns.
 const TURNS = ['beyond-jacket', 'beyond-pants', 'beyond-jacket-grey', 'beyond-pants-grey'];
-// The same piece in another color is its own product, linked by its picture name.
-export const colorOf = p => TURNS.includes(p.art) ? (p.art.endsWith('-grey') ? 'Grey' : 'Black') : '';
-export const colors = (p, all) => !colorOf(p) ? [] : ['', '-grey'].map(c => { const art = p.art.replace(/-grey$/, '') + c; return p.art === art ? p : all.find(x => x.art === art); }).filter(Boolean);
+// The same piece in another color is its own product, linked by the end of its picture name.
+const TONES = { '': 'Black', '-grey': 'Grey', '-white': 'White' };
+const tone = art => art.match(/-(grey|white)$/)?.[0] || '';
+export const colorOf = p => TURNS.includes(p.art) || /^step(-white)?$/.test(p.art) ? TONES[tone(p.art)] : '';
+export const colors = (p, all) => !colorOf(p) ? [] : Object.keys(TONES).map(c => { const art = p.art.slice(0, p.art.length - tone(p.art).length) + c; return p.art === art ? p : all.find(x => x.art === art); }).filter(Boolean);
 export const turns = p => TURNS.includes(p.art) && !p.images.length;
 export function gear(art, big = false, side = 'pair') {
   const f = s => asset(`/gear/${GEAR.includes(art) ? art : 'tee'}${TURNS.includes(art) ? '-' + side : ''}-${s}.webp`);
