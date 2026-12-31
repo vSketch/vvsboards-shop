@@ -127,6 +127,12 @@ onUpgrade('_switchback', async () => {
   await run("UPDATE products SET description = ?, updated_at = now() WHERE art = 'goggle' AND sample = 1 AND description LIKE '%The crest is on the strap.'", samples.find(p => p.art === 'goggle').description);
   await addSamples(['boot-trail'])();
 });
+onUpgrade('_dials', async () => {
+  for (const [art, was] of [['boot-trail', '%black rope laces with purple flecks.'], ['goggle', '%The crest fills the strap from edge to edge.']]) {
+    const p = samples.find(p => p.art === art);
+    await run('UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE ?', p.description, JSON.stringify(p.specs), art, was);
+  }
+});
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);
