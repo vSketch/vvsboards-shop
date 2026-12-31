@@ -1,5 +1,5 @@
 import { api, link, currentPath, asset, esc, money, PREVIEW } from './api.js';
-import { board, gear, isBoard, scenes, byDesign, turns } from './art.js';
+import { board, gear, isBoard, scenes, byDesign, turns, colors, colorOf } from './art.js';
 import { snow } from './snow.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -128,13 +128,15 @@ function product(slug) {
   const p = store.products.find(p => p.slug === slug);
   if (!p) return missing('That product isn\'t here any more.');
   const stock = left(p), single = p.variants.length === 1;
-  const more = store.products.filter(x => x !== p && x.category === p.category).slice(0, 3);
+  const tones = colors(p, store.products), match = x => colorOf(x) === colorOf(p) ? 0 : 1;
+  const more = store.products.filter(x => x !== p && x.category === p.category && !tones.includes(x)).sort((a, b) => match(a) - match(b)).slice(0, 3);
   main.innerHTML = `<article class="product"><div class="stage ${isBoard(p) ? 'is-board' : ''}">
       ${isBoard(p) ? `<div class="spin big" tabindex="0" role="img" aria-label="${esc(p.name)}, top and base. Drag or use the arrow keys to turn it."><div class="face">${board(p.art, 'top', true)}</div><div class="face back">${board(p.art, 'base', true)}</div></div><p class="hint">Drag to turn it over</p>`
         : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : turns(p) ? `<div class="spin big wide" tabindex="0" role="img" aria-label="${esc(p.name)}, front and back. Drag or use the arrow keys to turn it."><div class="face">${gear(p.art, true, 'front')}</div><div class="face back">${gear(p.art, true, 'back')}</div></div><p class="hint">Drag to see the back</p>`
           : `${gear(p.art, true)}<p class="hint">Rendered picture</p>`}</div>
     <div class="buy"><a class="crumb" href="${link('/' + p.category)}">${plain(CATS.find(c => c[0] === p.category)[1])}</a><h1>${esc(p.name)}</h1><p class="price">${money(p.price)}</p>
       <p class="desc">${esc(p.description)}</p>
+      ${tones.length > 1 ? `<nav class="tones" aria-label="Color"><b>Color</b><div>${tones.map(t => `<a href="${link('/product/' + t.slug)}" ${t === p ? 'aria-current="true"' : ''}><i class="${colorOf(t).toLowerCase()}"></i>${colorOf(t)}</a>`).join('')}</div></nav>` : ''}
       <form><fieldset><legend>${p.category === 'snowboards' ? 'Length in cm' : 'Size'}</legend><div class="sizes">${p.variants.map(v => `<label><input type="radio" name="v" value="${v.id}" ${v.stock ? '' : 'disabled'} ${single && v.stock ? 'checked' : ''}><span>${esc(v.label)}</span></label>`).join('')}</div></fieldset>
         <p class="avail" aria-live="polite"></p><button class="btn" ${stock ? '' : 'disabled'}>${stock ? 'Add to cart' : 'Sold out'}</button></form>
       ${p.specs.length ? `<table class="specs"><tbody>${p.specs.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}

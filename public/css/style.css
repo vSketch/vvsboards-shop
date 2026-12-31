@@ -144,6 +144,13 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .desc { font-family: var(--serif); font-size: 21px; line-height: 1.45; white-space: pre-line; }
 .buy form { display: grid; gap: 14px; }
 legend { font-weight: 700; font-size: 14px; padding: 0 0 10px; }
+.tones { margin: 0 0 24px; }
+.tones b { display: block; font-size: 14px; padding: 0 0 10px; }
+.tones div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tones a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border: 2px solid var(--rule); font-weight: 700; text-decoration: none; }
+.tones a:hover, .tones a[aria-current] { border-color: var(--ink); }
+.tones i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--stone); background: #1a1a1a; }
+.tones i.grey { background: #d3d3d2; }
 .sizes { display: flex; flex-wrap: wrap; gap: 8px; }
 .sizes input { position: absolute; opacity: 0; }
 .sizes span { display: grid; place-items: center; min-width: 64px; min-height: 48px; padding: 0 14px; border: 2px solid var(--ink); cursor: pointer; font-weight: 700; }

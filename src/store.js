@@ -107,6 +107,12 @@ const addSamples = arts => async () => {
 };
 onUpgrade('_photoboards', addSamples(['firstlight', 'longnight', 'blackice', 'wireframe']));
 onUpgrade('_beyond', addSamples(['beyond-jacket', 'beyond-pants']));
+// The pants got new art and a grey version. Wording the owner has already changed is left alone.
+onUpgrade('_beyondgrey', async () => {
+  const p = samples.find(p => p.art === 'beyond-pants');
+  await run("UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = 'beyond-pants' AND sample = 1 AND description LIKE '%down the outside of both legs%'", p.description, JSON.stringify(p.specs));
+  await addSamples(['beyond-jacket-grey', 'beyond-pants-grey'])();
+});
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

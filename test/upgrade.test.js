@@ -31,8 +31,13 @@ test('the four photo boards arrive once, and stay gone if the owner deletes them
 
 test('the Beyond set arrives once', () => {
   dir2.v = fs.mkdtempSync(path.join(os.tmpdir(), 'vvs-'));
-  shop(`await run("DELETE FROM products WHERE art LIKE 'beyond-%'"); await run("DELETE FROM settings WHERE key = '_beyond'");`);
+  shop(`await run("DELETE FROM products WHERE art LIKE 'beyond-%'"); await run("DELETE FROM settings WHERE key LIKE '_beyond%'");`);
   const read = `return all("SELECT p.slug, COUNT(v.id)::int AS sizes FROM products p JOIN variants v ON v.product_id = p.id WHERE p.art LIKE 'beyond-%' GROUP BY p.id ORDER BY p.id");`;
-  for (let i = 0; i < 2; i++) assert.deepEqual(shop(read), [{ slug: 'beyond-jacket', sizes: 4 }, { slug: 'beyond-pants', sizes: 4 }]);
+  for (let i = 0; i < 2; i++) assert.deepEqual(shop(read), [{ slug: 'beyond-jacket', sizes: 4 }, { slug: 'beyond-pants', sizes: 4 }, { slug: 'beyond-jacket-grey', sizes: 4 }, { slug: 'beyond-pants-grey', sizes: 4 }]);
+  const words = `return all("SELECT description FROM products WHERE slug = 'beyond-pants'");`;
+  const redo = d => { shop(`await run("UPDATE products SET description = ? WHERE slug = 'beyond-pants'", ${JSON.stringify(d)}); await run("DELETE FROM settings WHERE key = '_beyondgrey'");`); return shop(words)[0].description; };
+  assert.match(redo('The crest runs down the outside of both legs.'), /left leg/);
+  assert.equal(redo('My own words.'), 'My own words.');
+  assert.equal(shop(read).length, 4);
   fs.rmSync(dir2.v, { recursive: true, force: true }); dir2.v = '';
 });

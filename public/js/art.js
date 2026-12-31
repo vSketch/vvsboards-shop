@@ -5,7 +5,7 @@ export const ARTS = {
   bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { boot: 'Boot' },
   accessories: { goggle: 'Goggle', mitt: 'Mitt' },
-  clothing: { 'beyond-jacket': 'Beyond Jacket', 'beyond-pants': 'Beyond Pants', shell: 'Jacket', tee: 'Tee' },
+  clothing: { 'beyond-jacket': 'Beyond Jacket', 'beyond-pants': 'Beyond Pants', 'beyond-jacket-grey': 'Beyond Jacket, grey', 'beyond-pants-grey': 'Beyond Pants, grey', shell: 'Jacket', tee: 'Tee' },
 };
 const known = art => ARTS.snowboards[art] ? art : 'carve';
 export function board(art, side = 'top', big = false) {
@@ -20,7 +20,10 @@ export const byDesign = (a, b) => (a.images.length ? -1 : ORDER.indexOf(a.art)) 
 
 const GEAR = ['bindings', 'boots', 'accessories', 'clothing'].flatMap(c => Object.keys(ARTS[c]));
 // These have a back worth seeing: small pictures show both sides together, the product page turns.
-const TURNS = ['beyond-jacket', 'beyond-pants'];
+const TURNS = ['beyond-jacket', 'beyond-pants', 'beyond-jacket-grey', 'beyond-pants-grey'];
+// The same piece in another color is its own product, linked by its picture name.
+export const colorOf = p => TURNS.includes(p.art) ? (p.art.endsWith('-grey') ? 'Grey' : 'Black') : '';
+export const colors = (p, all) => !colorOf(p) ? [] : ['', '-grey'].map(c => { const art = p.art.replace(/-grey$/, '') + c; return p.art === art ? p : all.find(x => x.art === art); }).filter(Boolean);
 export const turns = p => TURNS.includes(p.art) && !p.images.length;
 export function gear(art, big = false, side = 'pair') {
   const f = s => asset(`/gear/${GEAR.includes(art) ? art : 'tee'}${TURNS.includes(art) ? '-' + side : ''}-${s}.webp`);
