@@ -1,5 +1,5 @@
 import { api, link, currentPath, asset, esc, money, PREVIEW } from './api.js';
-import { board, gear, isBoard, scenes, byDesign } from './art.js';
+import { board, gear, isBoard, scenes, byDesign, turns } from './art.js';
 import { snow } from './snow.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -131,7 +131,8 @@ function product(slug) {
   const more = store.products.filter(x => x !== p && x.category === p.category).slice(0, 3);
   main.innerHTML = `<article class="product"><div class="stage ${isBoard(p) ? 'is-board' : ''}">
       ${isBoard(p) ? `<div class="spin big" tabindex="0" role="img" aria-label="${esc(p.name)}, top and base. Drag or use the arrow keys to turn it."><div class="face">${board(p.art, 'top', true)}</div><div class="face back">${board(p.art, 'base', true)}</div></div><p class="hint">Drag to turn it over</p>`
-        : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : `${gear(p.art, true)}<p class="hint">Rendered picture</p>`}</div>
+        : p.images.length ? `<div class="shots">${p.images.map((u, i) => `<img src="${esc(asset(u))}" alt="${esc(p.name)}, photo ${i + 1}">`).join('')}</div>` : turns(p) ? `<div class="spin big wide" tabindex="0" role="img" aria-label="${esc(p.name)}, front and back. Drag or use the arrow keys to turn it."><div class="face">${gear(p.art, true, 'front')}</div><div class="face back">${gear(p.art, true, 'back')}</div></div><p class="hint">Drag to see the back</p>`
+          : `${gear(p.art, true)}<p class="hint">Rendered picture</p>`}</div>
     <div class="buy"><a class="crumb" href="${link('/' + p.category)}">${plain(CATS.find(c => c[0] === p.category)[1])}</a><h1>${esc(p.name)}</h1><p class="price">${money(p.price)}</p>
       <p class="desc">${esc(p.description)}</p>
       <form><fieldset><legend>${p.category === 'snowboards' ? 'Length in cm' : 'Size'}</legend><div class="sizes">${p.variants.map(v => `<label><input type="radio" name="v" value="${v.id}" ${v.stock ? '' : 'disabled'} ${single && v.stock ? 'checked' : ''}><span>${esc(v.label)}</span></label>`).join('')}</div></fieldset>
@@ -153,9 +154,9 @@ function product(slug) {
   const spin = $('.spin.big', main); if (spin) turntable(spin);
 }
 function turntable(el) {
-  let a = -24, vel = 0, from = null, raf = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rest0 = el.classList.contains('wide') ? -10 : -24; let a = rest0, vel = 0, from = null, raf = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const draw = () => { el.style.transform = `rotateY(${a}deg)`; };
-  const coast = () => { raf = 0; if (from !== null) return; const rest = Math.round(a / 180) * 180 + (Math.abs(vel) > .5 ? 0 : -24); a += vel; vel *= .94; if (Math.abs(vel) < 1) { a += (rest - a) * .08; if (Math.abs(rest - a) < .1) return draw(); } draw(); raf = requestAnimationFrame(coast); };
+  const coast = () => { raf = 0; if (from !== null) return; const rest = Math.round(a / 180) * 180 + (Math.abs(vel) > .5 ? 0 : rest0); a += vel; vel *= .94; if (Math.abs(vel) < 1) { a += (rest - a) * .08; if (Math.abs(rest - a) < .1) return draw(); } draw(); raf = requestAnimationFrame(coast); };
   el.addEventListener('pointerdown', e => { from = e.clientX; vel = 0; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (from === null) return; vel = (e.clientX - from) * .6; a += vel; from = e.clientX; draw(); });
   for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { from = null; if (still) return; if (!raf) raf = requestAnimationFrame(coast); });

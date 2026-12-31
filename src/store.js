@@ -101,10 +101,12 @@ export async function saveProduct(id, input, by, sample = false) {
 export async function deleteProduct(id) { await getProduct(id); await run('DELETE FROM products WHERE id = ?', id); }
 export const deleteSamples = async () => (await run('DELETE FROM products WHERE sample = 1')).changes;
 
-// The four photo boards, for shops set up before them.
-onUpgrade('_photoboards', async () => {
-  for (const p of samples.filter(p => ['firstlight', 'longnight', 'blackice', 'wireframe'].includes(p.art))) if (!await one('SELECT 1 AS x FROM products WHERE art = ?', p.art)) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);
-});
+// Samples added later, for shops set up before them.
+const addSamples = arts => async () => {
+  for (const p of samples.filter(p => arts.includes(p.art))) if (!await one('SELECT 1 AS x FROM products WHERE art = ?', p.art)) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);
+};
+onUpgrade('_photoboards', addSamples(['firstlight', 'longnight', 'blackice', 'wireframe']));
+onUpgrade('_beyond', addSamples(['beyond-jacket', 'beyond-pants']));
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

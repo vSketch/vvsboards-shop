@@ -125,6 +125,8 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .stage > .gr { width: min(92%, 680px); height: auto; }
 .stage .hint { color: var(--ink); }
 .spin.big { height: min(80svh, 860px); cursor: grab; touch-action: pan-y; transition: none; user-select: none; }
+.spin.big.wide { height: auto; width: min(100%, 78svh); aspect-ratio: 1; margin-bottom: 16px; }
+.face .gr { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(8px 14px 12px rgb(17 17 17 / .24)); }
 .spin.big:active { cursor: grabbing; }
 .stage:has(.shots) { padding: 0; place-items: stretch; align-content: start; }
 .shots { display: grid; gap: 2px; }

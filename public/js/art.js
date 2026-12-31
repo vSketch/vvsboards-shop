@@ -5,7 +5,7 @@ export const ARTS = {
   bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { boot: 'Boot' },
   accessories: { goggle: 'Goggle', mitt: 'Mitt' },
-  clothing: { shell: 'Jacket', tee: 'Tee' },
+  clothing: { 'beyond-jacket': 'Beyond Jacket', 'beyond-pants': 'Beyond Pants', shell: 'Jacket', tee: 'Tee' },
 };
 const known = art => ARTS.snowboards[art] ? art : 'carve';
 export function board(art, side = 'top', big = false) {
@@ -19,8 +19,11 @@ const ORDER = Object.keys(ARTS.snowboards);
 export const byDesign = (a, b) => (a.images.length ? -1 : ORDER.indexOf(a.art)) - (b.images.length ? -1 : ORDER.indexOf(b.art));
 
 const GEAR = ['bindings', 'boots', 'accessories', 'clothing'].flatMap(c => Object.keys(ARTS[c]));
-export function gear(art, big = false) {
-  const f = s => asset(`/gear/${GEAR.includes(art) ? art : 'tee'}-${s}.webp`);
+// These have a back worth seeing: small pictures show both sides together, the product page turns.
+const TURNS = ['beyond-jacket', 'beyond-pants'];
+export const turns = p => TURNS.includes(p.art) && !p.images.length;
+export function gear(art, big = false, side = 'pair') {
+  const f = s => asset(`/gear/${GEAR.includes(art) ? art : 'tee'}${TURNS.includes(art) ? '-' + side : ''}-${s}.webp`);
   return `<img class="gr" src="${f(500)}" srcset="${f(500)} 500w, ${f(1000)} 1000w" sizes="${big ? '(max-width: 900px) 90vw, 680px' : '(max-width: 900px) 50vw, 400px'}" width="500" height="500" alt="" draggable="false" decoding="async"${big ? '' : ' loading="lazy"'}>`;
 }
 export const isBoard = p => p.category === 'snowboards' && !p.images.length;
