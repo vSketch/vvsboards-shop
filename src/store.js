@@ -123,6 +123,10 @@ onUpgrade('_purple', async () => {
     await run('UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE ?', p.description, JSON.stringify(p.specs), art, was);
   }
 });
+onUpgrade('_switchback', async () => {
+  await run("UPDATE products SET description = ?, updated_at = now() WHERE art = 'goggle' AND sample = 1 AND description LIKE '%The crest is on the strap.'", samples.find(p => p.art === 'goggle').description);
+  await addSamples(['boot-trail'])();
+});
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

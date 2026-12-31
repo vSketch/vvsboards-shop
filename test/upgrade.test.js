@@ -47,5 +47,7 @@ test('the Beyond set arrives once', () => {
   assert.equal(shop(gloves).length, 0);
   shop(`await run("UPDATE products SET description = 'A high-contrast lens for grey days.' WHERE art = 'goggle'"); await run("DELETE FROM settings WHERE key = '_purple'");`);
   assert.match(shop(`return all("SELECT description FROM products WHERE art = 'goggle'");`)[0].description, /purple mirror/);
+  shop(`await run("DELETE FROM products WHERE art = 'boot-trail'"); await run("DELETE FROM settings WHERE key = '_switchback'");`);
+  assert.deepEqual(shop(`return all("SELECT slug FROM products WHERE art = 'boot-trail'");`), [{ slug: 'switchback-boot' }]);
   fs.rmSync(dir2.v, { recursive: true, force: true }); dir2.v = '';
 });
