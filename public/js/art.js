@@ -1,7 +1,7 @@
 // Product pictures used until a product has photos. They are 3D renders, in /boards and /gear.
 import { asset } from './api.js';
 export const ARTS = {
-  snowboards: { carve: 'Sunset ridges', born: 'Born', pillow: 'Night pillows', static: 'Topo line', wordmark: 'House logo' },
+  snowboards: { born: 'Born', firstlight: 'First Light', longnight: 'Long Night', blackice: 'Black Ice', wireframe: 'Wireframe', carve: 'Sunset ridges', pillow: 'Night pillows', static: 'Topo line', wordmark: 'House logo' },
   bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { boot: 'Boot' },
   accessories: { goggle: 'Goggle', mitt: 'Mitt' },
@@ -12,7 +12,11 @@ export function board(art, side = 'top', big = false) {
   const f = s => asset(`/boards/${known(art)}-${side}-${s}.webp`);
   return `<img class="bd" src="${f(200)}" srcset="${f(200)} 200w, ${f(400)} 400w" sizes="${big ? '172px' : '132px'}" width="200" height="1000" alt="" draggable="false" decoding="async"${big ? '' : ' loading="lazy"'}>`;
 }
-export const scene = art => `/boards/${known(art)}-scene.jpg`;
+const SQUARE = ['firstlight', 'longnight', 'blackice', 'wireframe'];
+export const scenes = art => [...(art === 'wireframe' ? [['wireframe-glow', false]] : []), [`${known(art)}-scene`, SQUARE.includes(art)]].map(([f, square]) => ({ src: asset(`/boards/${f}.jpg`), square }));
+// Photographed products first, then the drawn boards in the order above.
+const ORDER = Object.keys(ARTS.snowboards);
+export const byDesign = (a, b) => (a.images.length ? -1 : ORDER.indexOf(a.art)) - (b.images.length ? -1 : ORDER.indexOf(b.art));
 
 const GEAR = ['bindings', 'boots', 'accessories', 'clothing'].flatMap(c => Object.keys(ARTS[c]));
 export function gear(art, big = false) {

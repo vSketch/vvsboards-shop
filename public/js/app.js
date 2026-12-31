@@ -1,5 +1,5 @@
 import { api, link, currentPath, asset, esc, money, PREVIEW } from './api.js';
-import { board, gear, isBoard, scene } from './art.js';
+import { board, gear, isBoard, scenes, byDesign } from './art.js';
 import { snow } from './snow.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -98,7 +98,7 @@ const footer = () => `<footer><div class="foot-a">
   <div class="foot-b"><span>© 2026 VVS Co.</span><a href="${link('/policies')}">Policies</a><span>WIP by MMG</span></div></footer>`;
 
 /* Pages */
-const boards = () => store.products.filter(p => p.category === 'snowboards');
+const boards = () => store.products.filter(p => p.category === 'snowboards').sort(byDesign);
 function home() {
   main.innerHTML = `
     <section class="hero"><h1 class="sr">vvsboards</h1>
@@ -122,7 +122,7 @@ function list(cat) {
   const name = cat ? CATS.find(c => c[0] === cat)[1] : 'Everything';
   main.innerHTML = `<section class="page-head"><h1>${name}</h1><p>${l.length} ${l.length === 1 ? 'product' : 'products'}</p></section>
     ${!l.length ? `<div class="empty wrap"><p>Nothing here yet. Email ${esc(store.settings.contactEmail)} to hear when it lands.</p><a class="btn" href="${link('/shop')}">Shop everything</a></div>`
-      : cat === 'snowboards' ? `<section class="wall">${rack(l)}</section>` : `${cat ? '' : `<section class="wall">${rack(boards())}</section>`}<section class="grid">${l.filter(p => cat || p.category !== 'snowboards').map(card).join('')}</section>`}${sampleNote(l)}`;
+      : cat === 'snowboards' ? `<section class="wall">${rack(boards())}</section>` : `${cat ? '' : `<section class="wall">${rack(boards())}</section>`}<section class="grid">${l.filter(p => cat || p.category !== 'snowboards').map(card).join('')}</section>`}${sampleNote(l)}`;
 }
 function product(slug) {
   const p = store.products.find(p => p.slug === slug);
@@ -138,7 +138,7 @@ function product(slug) {
         <p class="avail" aria-live="polite"></p><button class="btn" ${stock ? '' : 'disabled'}>${stock ? 'Add to cart' : 'Sold out'}</button></form>
       ${p.specs.length ? `<table class="specs"><tbody>${p.specs.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}
       ${p.sample ? '<p class="note">Sample product. The name, specs and price are made up.</p>' : ''}</div></article>
-    ${isBoard(p) ? `<figure class="scene"><img src="${asset(scene(p.art))}" width="1400" height="1050" loading="lazy" alt="The ${esc(p.name)} standing in fresh snow, top and base"><figcaption>Rendered picture. The finished board may look a little different.</figcaption></figure>` : ''}
+    ${isBoard(p) ? `<figure class="scene">${scenes(p.art).map(s => `<img ${s.square ? 'class="square" width="1200" height="1200"' : 'width="1400" height="1050"'} src="${s.src}" loading="lazy" alt="${s.src.includes('glow') ? `The ${esc(p.name)} drawn as a glowing mesh` : `The ${esc(p.name)} standing in fresh snow, top and base`}">`).join('')}<figcaption>Rendered picture. The finished board may look a little different.${scenes(p.art).some(s => s.square) ? ' Bindings not included.' : ''}</figcaption></figure>` : ''}
     ${more.length ? `<section class="also"><h2>More ${plain(CATS.find(c => c[0] === p.category)[1])}</h2><div class="grid">${more.map(card).join('')}</div></section>` : ''}`;
   const form = $('form', main), avail = $('.avail', main);
   form.addEventListener('change', () => { const v = p.variants.find(v => v.id === Number(form.v.value)); avail.textContent = v && v.stock <= 3 ? `Only ${v.stock} left in ${v.label}.` : 'In stock.'; });

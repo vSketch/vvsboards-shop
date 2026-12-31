@@ -6,8 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vvs-')), root = new URL('..', import.meta.url);
+const dir2 = { v: '' };
 const shop = code => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `import { all, run, close } from './src/db.js'; import './src/store.js'; const out = await (async () => { ${code} })(); await close(); console.log(JSON.stringify(out ?? null));`],
-  { cwd: root, env: { ...process.env, DATA_DIR: dir, DATABASE_URL: '', VERCEL: '', NODE_ENV: 'test' } }).toString().trim().split('\n').at(-1));
+  { cwd: root, env: { ...process.env, DATA_DIR: dir2.v || dir, DATABASE_URL: '', VERCEL: '', NODE_ENV: 'test' } }).toString().trim().split('\n').at(-1));
 test('the marble sample becomes the Born board once', () => {
   shop(`await run("UPDATE products SET name = 'State of Mind', slug = 'state-of-mind', art = 'strata' WHERE slug = 'born'"); await run("DELETE FROM settings WHERE key = '_born'");`);
   const read = `return all("SELECT p.name, p.art, v.label, v.stock FROM products p JOIN variants v ON v.product_id = p.id WHERE p.slug = 'born'");`;
@@ -15,4 +16,15 @@ test('the marble sample becomes the Born board once', () => {
   shop(`await run("UPDATE products SET name = 'Mine' WHERE slug = 'born'");`);
   assert.equal(shop(read)[0].name, 'Mine');
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the four photo boards arrive once, and stay gone if the owner deletes them', () => {
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'vvs-')), run2 = code => { const old = dir2.v; dir2.v = d2; try { return shop(code); } finally { dir2.v = old; } };
+  const arts = "'firstlight','longnight','blackice','wireframe'", count = `return all("SELECT art FROM products WHERE art IN (${arts}) ORDER BY id");`;
+  assert.equal(run2(count).length, 4);
+  run2(`await run("DELETE FROM products WHERE art IN (${arts})"); await run("DELETE FROM settings WHERE key = '_photoboards'");`);
+  assert.deepEqual(run2(count).map(r => r.art), ['firstlight', 'longnight', 'blackice', 'wireframe']);
+  run2(`await run("DELETE FROM products WHERE art = 'blackice'");`);
+  assert.equal(run2(count).length, 3);
+  fs.rmSync(d2, { recursive: true, force: true });
 });

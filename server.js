@@ -109,7 +109,7 @@ app.get('/{*any}', async (req, res) => {
   let title = pages[url], desc = 'Independent snow equipment for independent lines.', image = '/images/hero.jpg', robots = '', status = 200;
   if (url.startsWith('/product/')) {
     const p = (await store.publicProducts().catch(() => [])).find(p => `/product/${p.slug}` === url);
-    if (p) { title = p.name; desc = p.description.slice(0, 200) || desc; image = p.images[0] || image; }
+    if (p) { title = p.name; desc = p.description.slice(0, 200) || desc; image = p.images[0] || (p.category === 'snowboards' && p.art ? `/boards/${p.art}-scene.jpg` : image); }
   }
   if (/^\/(admin|order)(\/|$)/.test(url)) { title = url.startsWith('/admin') ? 'Admin' : 'Your order'; robots = '<meta name="robots" content="noindex">'; res.set('Referrer-Policy', 'no-referrer'); }
   if (!title) { title = 'Page not found'; status = 404; }
