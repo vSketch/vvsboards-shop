@@ -39,5 +39,11 @@ test('the Beyond set arrives once', () => {
   assert.match(redo('The crest runs down the outside of both legs.'), /left leg/);
   assert.equal(redo('My own words.'), 'My own words.');
   assert.equal(shop(read).length, 4);
+  shop(`await run("DELETE FROM products WHERE art = 'glove'"); await run("DELETE FROM settings WHERE key = '_ridge'"); await run("UPDATE products SET description = 'One crest winds around the left leg.', sample = 1 WHERE slug = 'beyond-pants'");`);
+  assert.match(shop(words)[0].description, /steep angle/);
+  const gloves = `return all("SELECT slug FROM products WHERE art = 'glove'");`;
+  assert.deepEqual(shop(gloves), [{ slug: 'ridge-glove' }]);
+  shop(`await run("DELETE FROM products WHERE art = 'glove'");`);
+  assert.equal(shop(gloves).length, 0);
   fs.rmSync(dir2.v, { recursive: true, force: true }); dir2.v = '';
 });

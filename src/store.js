@@ -113,6 +113,10 @@ onUpgrade('_beyondgrey', async () => {
   await run("UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = 'beyond-pants' AND sample = 1 AND description LIKE '%down the outside of both legs%'", p.description, JSON.stringify(p.specs));
   await addSamples(['beyond-jacket-grey', 'beyond-pants-grey'])();
 });
+onUpgrade('_ridge', async () => {
+  for (const art of ['beyond-pants', 'beyond-pants-grey']) await run("UPDATE products SET description = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE '%One crest winds around the left leg%'", samples.find(p => p.art === art).description, art);
+  await addSamples(['glove'])();
+});
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

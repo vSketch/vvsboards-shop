@@ -4,7 +4,7 @@ export const ARTS = {
   snowboards: { born: 'Born', firstlight: 'First Light', longnight: 'Long Night', blackice: 'Black Ice', wireframe: 'Wireframe', carve: 'Sunset ridges', pillow: 'Night pillows', static: 'Topo line', wordmark: 'House logo' },
   bindings: { binding: 'Binding', 'binding-stiff': 'Binding, tall' },
   boots: { boot: 'Boot' },
-  accessories: { goggle: 'Goggle', mitt: 'Mitt' },
+  accessories: { goggle: 'Goggle', mitt: 'Mitt', glove: 'Glove' },
   clothing: { 'beyond-jacket': 'Beyond Jacket', 'beyond-pants': 'Beyond Pants', 'beyond-jacket-grey': 'Beyond Jacket, grey', 'beyond-pants-grey': 'Beyond Pants, grey', shell: 'Jacket', tee: 'Tee' },
 };
 const known = art => ARTS.snowboards[art] ? art : 'carve';
