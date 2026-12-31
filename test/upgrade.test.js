@@ -53,5 +53,7 @@ test('the Beyond set arrives once', () => {
   assert.match(shop(`return all("SELECT description FROM products WHERE art = 'boot-trail'");`)[0].description, /Two dials/);
   shop(`await run("DELETE FROM products WHERE art LIKE 'step%'"); await run("DELETE FROM settings WHERE key = '_quickstep'");`);
   assert.deepEqual(shop(`return all("SELECT slug FROM products WHERE art LIKE 'step%' ORDER BY id");`), [{ slug: 'quickstep-binding' }, { slug: 'quickstep-binding-white' }]);
+  shop(`await run("UPDATE products SET description = 'Then pull the purple loop to get out.' WHERE art = 'step'"); await run("DELETE FROM settings WHERE key = '_slipon'");`);
+  assert.match(shop(`return all("SELECT description FROM products WHERE art = 'step'");`)[0].description, /walking sole/);
   fs.rmSync(dir2.v, { recursive: true, force: true }); dir2.v = '';
 });

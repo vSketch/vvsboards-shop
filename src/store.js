@@ -134,6 +134,12 @@ onUpgrade('_dials', async () => {
   }
 });
 onUpgrade('_quickstep', addSamples(['step', 'step-white']));
+onUpgrade('_slipon', async () => {
+  for (const art of ['step', 'step-white']) {
+    const p = samples.find(p => p.art === art);
+    await run("UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE '%pull the purple loop%'", p.description, JSON.stringify(p.specs), art);
+  }
+});
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
   for (const p of samples) await saveProduct(null, { ...p, status: 'active' }, 'sample', true);

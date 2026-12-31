@@ -31,4 +31,6 @@ export function gear(art, big = false, side = 'pair') {
   const f = s => asset(`/gear/${GEAR.includes(art) ? art : 'tee'}${TURNS.includes(art) ? '-' + side : ''}-${s}.webp`);
   return `<img class="gr" src="${f(500)}" srcset="${f(500)} 500w, ${f(1000)} 1000w" sizes="${big ? '(max-width: 900px) 90vw, 680px' : '(max-width: 900px) 50vw, 400px'}" width="500" height="500" alt="" draggable="false" decoding="async"${big ? '' : ' loading="lazy"'}>`;
 }
+// A second picture for products that need explaining.
+export const extra = p => /^step(-white)?$/.test(p.art) && !p.images.length ? { src: asset(`/gear/${p.art}-worn.jpg`), alt: 'The walking sole strapped over a snowboard boot', note: 'The walking sole on a boot, ready to step in. Rendered picture. Boot not included.' } : null;
 export const isBoard = p => p.category === 'snowboards' && !p.images.length;
