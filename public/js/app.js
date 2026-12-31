@@ -142,7 +142,7 @@ function product(slug) {
       ${p.specs.length ? `<table class="specs"><tbody>${p.specs.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>` : ''}
       ${p.sample ? '<p class="note">Sample product. The name, specs and price are made up.</p>' : ''}</div></article>
     ${isBoard(p) ? `<figure class="scene">${scenes(p.art).map(s => `<img ${s.square ? 'class="square" width="1200" height="1200"' : 'width="1400" height="1050"'} src="${s.src}" loading="lazy" alt="${s.src.includes('glow') ? `The ${esc(p.name)} drawn as a glowing mesh` : `The ${esc(p.name)} standing in fresh snow, top and base`}">`).join('')}<figcaption>Rendered picture. The finished board may look a little different.${scenes(p.art).some(s => s.square) ? ' Bindings not included.' : ''}</figcaption></figure>` : ''}
-    ${extra(p) ? `<figure class="scene"><img class="square" width="1200" height="1200" src="${extra(p).src}" loading="lazy" alt="${extra(p).alt}"><figcaption>${extra(p).note}</figcaption></figure>` : ''}
+    ${extra(p) ? `<figure class="scene"><img width="1400" height="1008" src="${extra(p).src}" loading="lazy" alt="${extra(p).alt}"><figcaption>${extra(p).note}</figcaption></figure>` : ''}
     ${more.length ? `<section class="also"><h2>More ${plain(CATS.find(c => c[0] === p.category)[1])}</h2><div class="grid">${more.map(card).join('')}</div></section>` : ''}`;
   const form = $('form', main), avail = $('.avail', main);
   form.addEventListener('change', () => { const v = p.variants.find(v => v.id === Number(form.v.value)); avail.textContent = v && v.stock <= 3 ? `Only ${v.stock} left in ${v.label}.` : 'In stock.'; });

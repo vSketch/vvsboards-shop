@@ -51,9 +51,8 @@ test('the Beyond set arrives once', () => {
   assert.deepEqual(shop(`return all("SELECT slug FROM products WHERE art = 'boot-trail'");`), [{ slug: 'switchback-boot' }]);
   shop(`await run("UPDATE products SET description = 'A boot with black rope laces with purple flecks.' WHERE art = 'boot-trail'"); await run("DELETE FROM settings WHERE key = '_dials'");`);
   assert.match(shop(`return all("SELECT description FROM products WHERE art = 'boot-trail'");`)[0].description, /Two dials/);
-  shop(`await run("DELETE FROM products WHERE art LIKE 'step%'"); await run("DELETE FROM settings WHERE key = '_quickstep'");`);
-  assert.deepEqual(shop(`return all("SELECT slug FROM products WHERE art LIKE 'step%' ORDER BY id");`), [{ slug: 'quickstep-binding' }, { slug: 'quickstep-binding-white' }]);
-  shop(`await run("UPDATE products SET description = 'Then pull the purple loop to get out.' WHERE art = 'step'"); await run("DELETE FROM settings WHERE key = '_slipon'");`);
-  assert.match(shop(`return all("SELECT description FROM products WHERE art = 'step'");`)[0].description, /walking sole/);
+  // The old step-in rows go, one the owner made their own keeps its name and gets the new picture.
+  shop(`await run("UPDATE products SET art = 'step', name = 'Quickstep Binding', slug = 'quickstep-binding' WHERE art = 'drop'"); await run("UPDATE products SET art = 'step-white', name = 'Mine', slug = 'mine', sample = 0 WHERE art = 'drop-white'"); await run("DELETE FROM settings WHERE key = '_dropback'");`);
+  assert.deepEqual(shop(`return all("SELECT slug, art FROM products WHERE art LIKE 'drop%' OR art LIKE 'step%' ORDER BY art");`), [{ slug: 'dropback-binding', art: 'drop' }, { slug: 'mine', art: 'drop-white' }]);
   fs.rmSync(dir2.v, { recursive: true, force: true }); dir2.v = '';
 });

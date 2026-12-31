@@ -133,12 +133,11 @@ onUpgrade('_dials', async () => {
     await run('UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE ?', p.description, JSON.stringify(p.specs), art, was);
   }
 });
-onUpgrade('_quickstep', addSamples(['step', 'step-white']));
-onUpgrade('_slipon', async () => {
-  for (const art of ['step', 'step-white']) {
-    const p = samples.find(p => p.art === art);
-    await run("UPDATE products SET description = ?, specs = ?, updated_at = now() WHERE art = ? AND sample = 1 AND description LIKE '%pull the purple loop%'", p.description, JSON.stringify(p.specs), art);
-  }
+// The strapless step-in bindings gave way to the rear-entry ones.
+onUpgrade('_dropback', async () => {
+  await run("DELETE FROM products WHERE art IN ('step', 'step-white') AND sample = 1");
+  await run("UPDATE products SET art = replace(art, 'step', 'drop') WHERE art IN ('step', 'step-white')");
+  await addSamples(['drop', 'drop-white'])();
 });
 onFirstRun(async () => {
   if (await one(`SELECT 1 AS x FROM settings WHERE key = '_seeded'`)) return;
